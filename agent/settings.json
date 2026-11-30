@@ -1,9 +1,9 @@
 {
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.7.0",
   "defaultProvider": "deepseek",
   "defaultModel": "deepseek-flash",
   "defaultThinkingLevel": "high",
-  "theme": "vanilla-amoled",
+  "theme": "system",
   "hideThinkingBlock": true,
   "quietStartup": true,
   "enableInstallTelemetry": true,
@@ -21,11 +21,14 @@
     "npm:@tungthedev/pi-extensions",
     "git:github.com/eko24ive/pi-ask",
     "npm:@ff-labs/pi-fff",
-    "npm:vim-motions-pi"
+    "npm:vim-motions-pi",
+    "npm:pi-sandbox"
   ],
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.46.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:@tungthedev/pi-extensions\",\"scope\":\"user\"}": "2.6.4",
-    "{\"source\":\"git:github.com/eko24ive/pi-ask\",\"scope\":\"user\"}": "1.2.0"
-  }
+    "{\"source\":\"git:github.com/eko24ive/pi-ask\",\"scope\":\"user\"}": "1.2.0",
+    "{\"source\":\"npm:@yeliu84/pi-model-router\",\"scope\":\"user\"}": "0.5.6"
+  },
+  "treeFilterMode": "default"
 }

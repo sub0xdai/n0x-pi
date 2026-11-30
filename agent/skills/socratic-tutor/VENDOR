@@ -1,0 +1,6 @@
+Third-party skill vendored unmodified.
+Upstream: https://github.com/janestreet/agent_skills/tree/master/socratic-tutor
+Commit: 469868f4489cbdbe178c775a0af05bb6bef63689, fetched 2026-11-30
+License: MIT (see LICENSE.md)
+Refresh: curl -fsSL https://raw.githubusercontent.com/janestreet/agent_skills/master/socratic-tutor/SKILL.md -o ~/.pi/agent/skills/socratic-tutor/SKILL.md
+This marker exempts the tree from __check.sh and state-guard, because the house rules cover code we write, not upstream prose.

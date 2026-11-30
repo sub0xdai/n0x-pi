@@ -1,6 +1,10 @@
 # Auth — API keys, tokens
 agent/auth.json
 
+# Secrets — env files, plus the /dev/null placeholders pi-sandbox leaves at denied paths
+.env
+.env.*
+
 # Sessions — personal conversation history
 agent/sessions/
 

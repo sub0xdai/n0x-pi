@@ -109,6 +109,7 @@ require explicit invocation.
 | `create-formal-verification-skill` | `/skill:create-formal-verification-skill` | Model-check the code where a bug costs most; generates the project-local verify skill, pairs with `statechart` | vendored |
 | `maintain-formal-verification-skill` | `/skill:maintain-formal-verification-skill` | Bring a formal check back in line after merges; tells drift from a real bug | vendored |
 | `sharpen` | `/skill:sharpen` | Make a task deeper, not bigger, then rewrite the prompt | vendored |
+| `socratic-tutor` | `/skill:socratic-tutor` | Structured Socratic tutoring ("teach me", "tutor me", "quiz me", "drill me", "help me master"): diagnostic placement, 0–5 skill map, spaced review, final assessment | vendored |
 | `statechart` | `/skill:statechart` (explicit only) | TLA+ model of a state machine, checked by TLC, drawn as a Mermaid statechart with the shortest path to each broken rule | vendored: scripts/ |
 | `typescript-best-practices` | `/skill:typescript-best-practices` | Reading or editing any `.ts` or `.tsx` file | vendored |
 
