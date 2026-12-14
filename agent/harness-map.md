@@ -79,7 +79,7 @@ flowchart TB
     M["model edits or writes"]
     RT["tool_call: state-guard<br/>refuse an unread file"]
     MC["__check.sh<br/>the mechanical gate"]
-    SEM["semantic self-check<br/>14 rules, by the model"]
+    SEM["semantic self-check<br/>remaining rules, by the model"]
     RUN["run artifact<br/>exec command or page tool"]
     C["commit"]
     PC["pre-commit: scrub.py"]
@@ -123,14 +123,14 @@ One file owns the rules. Nothing else enumerates them or their counts.
 ```mermaid
 flowchart TB
     CS["coding-standard.schema.json<br/>the rule list"]
-    M3["3 mechanical<br/>TB-09, TB-10, TB-17"]
-    S14["semantic<br/>everything else"]
+    M5["mechanical<br/>TB-02, TB-09, TB-10, TB-17, TB-23"]
+    SEM["semantic<br/>everything else"]
     G["__check.sh<br/>run by state-guard"]
     SELF["the model's own verdict"]
-    CS --> M3
-    CS --> S14
-    M3 --> G
-    S14 --> SELF
+    CS --> M5
+    CS --> SEM
+    M5 --> G
+    SEM --> SELF
 ```
 
 `APPEND_SYSTEM.md` keeps the eight rules that change behavior most often and points at the file.
@@ -151,9 +151,9 @@ flowchart TB
         V2["3 design prompts feed it"]
     end
     subgraph TI["TIGERBEETLE - the floor"]
-        T1["8 rules in the prompt"]
-        T2["17 rules in the schema"]
-        T3["3 rules in __check.sh"]
+        T1["core rules in the prompt"]
+        T2["full rule list in schema"]
+        T3["mechanical checks in __check.sh"]
     end
     PO --> VO
     VO --> TI

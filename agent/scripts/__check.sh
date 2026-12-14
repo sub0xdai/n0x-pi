@@ -164,6 +164,47 @@ while IFS= read -r line_content || [[ -n "$line_content" ]]; do
   fi
 done < "$FILE"
 
+case "$FILE" in
+  *_test.rs|*_tests.rs|*/tests/*|*/benches/*|*/examples/*) ;;
+  *.rs)
+    line_num=0
+    while IFS= read -r line_content || [[ -n "$line_content" ]]; do
+      line_num=$((line_num + 1))
+      if [[ "$line_content" =~ ^[[:space:]]*#\[cfg\(test\)\] ]]; then
+        break
+      fi
+      if [[ "$line_content" =~ ^[[:space:]]*// ]]; then
+        continue
+      fi
+      if [[ "$line_content" =~ @waiver[[:space:]]+TB-02 ]]; then
+        continue
+      fi
+      if [[ "$line_content" =~ \.unwrap\(\)|panic!\( ]]; then
+        add_violation "TB-02" "$line_num" "unwrap/panic in production Rust path" || true
+      fi
+    done < "$FILE"
+    ;;
+esac
+
+case "$FILE" in
+  *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs|*.rs|*.go|*.java|*.c|*.cc|*.cpp|*.h|*.hpp|*.swift|*.kt)
+    ASSERT_COMPOUND_RE='(^|[^A-Za-z0-9_])(debug_)?assert!?\([^)]*(&&|\|\|)'
+    line_num=0
+    while IFS= read -r line_content || [[ -n "$line_content" ]]; do
+      line_num=$((line_num + 1))
+      if [[ "$line_content" =~ ^[[:space:]]*(//|/\*|\*) ]]; then
+        continue
+      fi
+      if [[ "$line_content" =~ @waiver[[:space:]]+TB-23 ]]; then
+        continue
+      fi
+      if [[ "$line_content" =~ $ASSERT_COMPOUND_RE ]]; then
+        add_violation "TB-23" "$line_num" "Compound assertion; split conditions" || true
+      fi
+    done < "$FILE"
+    ;;
+esac
+
 if (( SUPPRESSED > 0 )); then
   emit_sentinel "$SUPPRESSED"
 fi

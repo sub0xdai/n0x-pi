@@ -49,8 +49,7 @@ The patches in use:
 
 - `disable-model-invocation: true` is removed from `blast-radius`, `benchmark-checklist`,
   `correct`, and `typescript-best-practices`, so pi selects them from the description.
-  It stays on `statechart`, `sharpen`, `create-formal-verification-skill`, and
-  `maintain-formal-verification-skill`, which are deliberate, expensive, or both.
+  It stays on `statechart`, which is deliberate and expensive.
 
 Vendored skills carry one toolchain note each:
 
@@ -69,7 +68,7 @@ the installed Java 21. Without them the skill installs Java 25 and TLC through `
 ### Invocation
 
 Skills are invoked via `/skill:<name>` or auto-loaded by the agent when description
-matches the task. Some skills (`teach`) use `disable-model-invocation: true` and
+matches the task. Some skills (`statechart`) use `disable-model-invocation: true` and
 require explicit invocation.
 
 ## Skill Index
@@ -77,38 +76,25 @@ require explicit invocation.
 | Skill | Invocation | Triggers On | Has Scripts |
 |-------|-----------|-------------|-------------|
 | `adr` | `/skill:adr` | Create and manage Architecture Decision Records; "write an ADR", "document this decision", new dependency or pattern introduction | no |
-| `appimage-integrate` | `/skill:appimage-integrate` | Install an AppImage into the desktop launcher; "set up this AppImage", "not launching from rofi" | no |
-| `cover-letter` | `/skill:cover-letter` | Write a job application cover letter from a pasted posting, grounded in real resume + past letters; "make me a cover letter", "help me apply to <job>" | no |
 | `audit` | `/skill:audit` | Two-pass code audit; after implementing features, fixing multi-file bugs, or "audit this" | no |
-| `bridge-recon` | `/skill:bridge-recon` | Recon and fund-path probing for cross-chain swap and bridge front-ends; "recon this bridge", "is this swap exploitable" | no |
 | `cloudflare-devops` | `/skill:cloudflare-devops` | Cloudflare deployments, wrangler, Pages/Workers, CI/CD, domain management, tunnel setup | no |
 | `diff-review` | `/skill:diff-review` | Visual HTML diff review of branches, commits, PRs, or working tree changes | no |
-| `ffmpeg-composite` | `/skill:ffmpeg-composite` | Hand-built ffmpeg composite builds and filtergraph debugging; custom cut/assemble/overlay video, concat errors | no |
-| `graphify` | `/skill:graphify` | Codebase analysis, architecture questions, file relationships; especially if graphify-out/ exists | no |
 | `handoff` | `/skill:handoff` | "write a handoff", "summarise this session", wrapping up a session | no |
 | `humanizer` | `/skill:humanizer` | Removing AI-generated writing patterns from text; editing/reviewing for natural voice | no |
 | `mode` | `/skill:mode` | Routed rigor for a non-trivial task; classifies into investigate, fix, feature, refactor, perf, or land, prints the steps, and holds the turn to that shape's exit condition | no |
-| `scythe` | `/skill:scythe` | Generate brutalist kinetic marketing/promo videos for any project; triggers on "generate a video", "make a promo video", "brutalist video", "scythe" | yes: scythe_build.sh, scythe_bootstrap.sh, scythe_ingest.sh, scythe_render.sh |
 | `nuclear-review` | `/skill:nuclear-review` | Thermo-nuclear code quality review; deep maintainability audit | no |
-| `onchain` | `/skill:onchain` | On-chain wallet/token forensics for hidden alpha and connections; triggers on "analyze this wallet", "trace this token", "who is behind X", "money trail", "dev wallet analysis", "is this token safe" on Ethereum, ETH-adjacent chains, or Solana | no |
 | `prolong` | `/skill:prolong` | Programmatic memory for long-horizon tasks; single structured log appended to and retrieved with grep; long tasks, multi-session work, big refactors | no |
 | `project-orientation` | `/skill:project-orientation` | Orient into a project and await instructions; "study the project/codebase", fresh-session context loading | no |
 | `shannon` | `/skill:shannon` | Neovim interaction; show "in Neovim", annotated code review, walkthrough, error markers | shannon-find-nvim.sh |
 | `ste-writing` | `/skill:ste-writing` | Rewrite prose in ASD-STE100 Simplified Technical English to remove AI slop; two modes: strict (procedures) and STE-flavored (general prose). Triggers on "ste", "STE", "de-slop", "anti-slop", "make this not sound like AI", "clean up this doc". | ste_lint.py |
-| `teach` | `/skill:teach` (explicit only) | "teach me", "I want to learn", "explain X". Uses sub-skills for glossary, learning records, missions, resources | no |
 | `typesafe-ai` | `/skill:typesafe-ai` | Build AI features from small typed judgment units; programmable common sense, a structured decision instead of prompt-and-parse | no |
-| `video-render-qa` | `/skill:video-render-qa` | Verify a rendered video against its design; "check the render", post-render QA, frame/pixel/OCR/audio checks | no |
 | `verify-ui` | `/skill:verify-ui` | Prove a UI change on the real surface through kitesurf chrome-devtools; screenshot, console, and network calls as the artifact | no |
-| `yt-dlp-download` | `/skill:yt-dlp-download` | YouTube downloads with 403 player-client recovery; "download this YouTube video", "grab the audio from this link" | no |
 | `vault-context` | `/skill:vault-context` | Search Obsidian vault for relevant knowledge before coding decisions; "what do I know about X", "check my notes", before /skill:vox goal | no |
 | `vox` | `/skill:vox goal` → `/skill:vox build` → `/skill:vox ship` | Goal-to-verified-change spine; writes `docs/goals/<slug>.md` with outcome, acceptance lines that each name their check, non-goals, and ordered units, then one verified unit per invocation. No planning document, no TDD requirement | no |
 | `why` | `/skill:why` | Reconstruct the intent behind code from git history, PR discussion, repo docs, and vault notes in parallel; "why is this like this", "is this deliberate" | no |
 | `benchmark-checklist` | `/skill:benchmark-checklist` | Vet a perf number before reporting or acting on it; a speedup, regression, or tool choice | vendored |
 | `blast-radius` | `/skill:blast-radius` | What a change breaks beyond the diff, with the safety fact proven by running code | vendored |
 | `correct` | `/skill:correct` | Turn repeated agent mistakes into architecture, types, or a lint whose error names the fix | vendored |
-| `create-formal-verification-skill` | `/skill:create-formal-verification-skill` | Model-check the code where a bug costs most; generates the project-local verify skill, pairs with `statechart` | vendored |
-| `maintain-formal-verification-skill` | `/skill:maintain-formal-verification-skill` | Bring a formal check back in line after merges; tells drift from a real bug | vendored |
-| `sharpen` | `/skill:sharpen` | Make a task deeper, not bigger, then rewrite the prompt | vendored |
 | `socratic-tutor` | `/skill:socratic-tutor` | Structured Socratic tutoring ("teach me", "tutor me", "quiz me", "drill me", "help me master"): diagnostic placement, 0–5 skill map, spaced review, final assessment | vendored |
 | `statechart` | `/skill:statechart` (explicit only) | TLA+ model of a state machine, checked by TLC, drawn as a Mermaid statechart with the shortest path to each broken rule | vendored: scripts/ |
 | `typescript-best-practices` | `/skill:typescript-best-practices` | Reading or editing any `.ts` or `.tsx` file | vendored |

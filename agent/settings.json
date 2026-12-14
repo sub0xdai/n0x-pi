@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "defaultProvider": "deepseek",
   "defaultModel": "deepseek-flash",
   "defaultThinkingLevel": "high",
@@ -18,7 +18,15 @@
     "git:github.com/DietrichGebert/ponytail",
     "npm:@upstash/context7-pi",
     "npm:@yeliu84/pi-model-router",
-    "npm:@tungthedev/pi-extensions",
+    {
+      "source": "npm:@tungthedev/pi-extensions",
+      "extensions": [
+        "!dist/extensions/editor.js",
+        "!dist/extensions/mermaid.js",
+        "!dist/extensions/web.js",
+        "!dist/extensions/openai-responses-image-patch.js"
+      ]
+    },
     "git:github.com/eko24ive/pi-ask",
     "npm:@ff-labs/pi-fff",
     "npm:vim-motions-pi",
@@ -28,7 +36,30 @@
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:@tungthedev/pi-extensions\",\"scope\":\"user\"}": "2.6.4",
     "{\"source\":\"git:github.com/eko24ive/pi-ask\",\"scope\":\"user\"}": "1.2.0",
-    "{\"source\":\"npm:@yeliu84/pi-model-router\",\"scope\":\"user\"}": "0.5.6"
+    "{\"source\":\"npm:@yeliu84/pi-model-router\",\"scope\":\"user\"}": "0.5.9"
   },
-  "treeFilterMode": "default"
+  "treeFilterMode": "default",
+  "steeringMode": "one-at-a-time",
+  "followUpMode": "one-at-a-time",
+  "markdown": {
+    "mermaid": "streaming"
+  },
+  "tuiMode": "fullscreen",
+  "skills": [
+    "!~/.agents/skills/**",
+    "+~/.agents/skills/sesh/SKILL.md",
+    "-skills/adr/SKILL.md",
+    "-skills/audit/SKILL.md",
+    "-skills/blast-radius/SKILL.md",
+    "-skills/diff-review/SKILL.md",
+    "-skills/humanizer/SKILL.md",
+    "-skills/nuclear-review/SKILL.md",
+    "-skills/socratic-tutor/SKILL.md",
+    "-skills/statechart/SKILL.md",
+    "-skills/ste-writing/SKILL.md",
+    "-skills/why/SKILL.md"
+  ],
+  "compaction": {
+    "enabled": true
+  }
 }

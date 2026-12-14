@@ -245,6 +245,58 @@ assert_eq "T-6: without the marker the file is gated" "1" "$(rule_lines TB-17 "$
 rm -rf "$T6B_ROOT"
 
 echo ""
+echo "=== T-7: TB-02 No unwrap/panic in prod Rust ==="
+T7_RS=$(mktemp --suffix=.rs)
+cat > "$T7_RS" <<'RS'
+fn prod(x: Option<u32>) -> u32 {
+    let a = x.unwrap();
+    if a == 0 { panic!("bad"); }
+    let b = x.unwrap(); // @waiver TB-02: proven non-none
+    b
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn ok() { let _ = Some(1).unwrap(); panic!("test"); }
+}
+RS
+OUTPUT=$("$CHECK" "$T7_RS")
+assert_json "T-7: rust output is valid JSON" "$OUTPUT"
+assert_eq "T-7: flags prod unwrap and panic only" "2,3" "$(rule_lines TB-02 "$OUTPUT")"
+rm "$T7_RS"
+
+T7_TEST_RS=$(mktemp --suffix=_test.rs)
+printf 'fn t() { let _ = Some(1).unwrap(); }\n' > "$T7_TEST_RS"
+OUTPUT=$("$CHECK" "$T7_TEST_RS")
+assert_eq "T-7: *_test.rs is exempt from TB-02" "" "$(rule_lines TB-02 "$OUTPUT")"
+rm "$T7_TEST_RS"
+
+echo ""
+echo "=== T-8: TB-23 Split compound assertions ==="
+T8_RS=$(mktemp --suffix=.rs)
+cat > "$T8_RS" <<'RS'
+fn check(a: bool, b: bool) {
+    assert!(a);
+    assert!(a && b);
+    debug_assert!(a || b);
+    assert!(a && b); // @waiver TB-23: coupled invariant
+}
+RS
+OUTPUT=$("$CHECK" "$T8_RS")
+assert_json "T-8: rust output is valid JSON" "$OUTPUT"
+assert_eq "T-8: flags compound assert and debug_assert" "3,4" "$(rule_lines TB-23 "$OUTPUT")"
+rm "$T8_RS"
+
+T8_TS=$(mktemp --suffix=.ts)
+cat > "$T8_TS" <<'TS'
+assert(a > 0 && b > 0);
+assert(a > 0);
+TS
+OUTPUT=$("$CHECK" "$T8_TS")
+assert_eq "T-8: ts flags compound assert" "1" "$(rule_lines TB-23 "$OUTPUT")"
+rm "$T8_TS"
+
+echo ""
 echo "=== Results: $PASS passed, $FAIL failed ==="
 if [[ "$FAIL" -gt 0 ]]; then
   exit 1

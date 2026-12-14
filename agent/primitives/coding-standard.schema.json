@@ -14,10 +14,10 @@
     "noUnwrap": {
       "id": "TB-02",
       "description": "No .unwrap() in production code paths. Every fallible operation must be handled or explicitly propagated. Panic acceptable only for invariant violation (programmer error), never for runtime data.",
-      "check": "Search for .unwrap(), .expect(), panic!() not preceded by an invariant assertion comment.",
+      "check": "Search for .unwrap(), .expect(), panic!() in non-test code not preceded by an explicit invariant assertion or @waiver TB-02.",
       "severity": "block",
-      "enforcement": "semantic",
-      "enforcedBy": "the model, in the semantic self-check"
+      "enforcement": "mechanical",
+      "enforcedBy": "scripts/__check.sh (non-test .rs for .unwrap()/panic!), plus semantic self-check for .expect() and other languages"
     },
     "typedErrors": {
       "id": "TB-03",
@@ -35,13 +35,13 @@
       "enforcement": "semantic",
       "enforcedBy": "the model, in the semantic self-check"
     },
-    "noHotPathAlloc": {
+    "staticAllocation": {
       "id": "TB-05",
-      "description": "No dynamic allocation on the hot path. Allocate once at initialization. The critical path must be allocation-free.",
-      "check": "Identify hot paths (loops processing N items, request handlers). Verify no heap allocation inside them.",
+      "description": "Static allocation after initialization. Allocate all memory and fixed-capacity structures at startup; no dynamic allocation, resizing, or free-and-reallocate after init. Designing fixed capacities up front eliminates whole dimensions of the state space (OOM, fragmentation, lifecycle bugs) before assertions and DST even run. In GC languages (TS/Python) where runtime allocations cannot be zero, enforce explicit fixed upper-bound capacities on all stateful buffers, queues, maps, and pools.",
+      "check": "Verify buffers, pools, queues, and stateful collections have fixed capacities allocated at init. In systems languages (Rust/Go/C/Zig), verify no heap allocation or resizing after startup (test with a counting/panicking allocator or testing.AllocsPerRun == 0). In GC languages, verify every stateful collection has an explicit cap and fails fast at the limit.",
       "severity": "block",
       "enforcement": "semantic",
-      "enforcedBy": "the model, in the semantic self-check"
+      "enforcedBy": "the model, in the semantic self-check (and allocator/AllocsPerRun tests where supported)"
     },
     "batchOverIndividual": {
       "id": "TB-06",
@@ -109,8 +109,8 @@
     },
     "determinism": {
       "id": "TB-14",
-      "description": "Design for determinism. Given the same inputs and same state, produce the same outputs. Seed randomness. Log seeds. Reproduce bugs from a git commit + seed.",
-      "check": "Verify all RNG is seeded and the seed is logged. Verify no time.Now() or equivalent in decision paths.",
+      "description": "Design for determinism and simulated I/O (DST). Given the same inputs and same state, produce the same outputs. Abstract clock, RNG, disk, and network behind injectable boundaries so production code runs deterministically under synthetic fault injection and shadow-state oracles. Seed randomness. Log seeds. Reproduce bugs from a git commit + seed.",
+      "check": "Verify all RNG is seeded and the seed is logged. Verify no time.Now() or direct I/O in decision paths; inject clock and I/O interfaces for deterministic simulation testing.",
       "severity": "block",
       "enforcement": "semantic",
       "enforcedBy": "the model, in the semantic self-check"
@@ -203,7 +203,23 @@
     "splitAssertions": {
       "id": "TB-23",
       "description": "One condition per assertion. assert(a); assert(b); beats assert(a and b) because the failure names which condition broke. Express an implication as if (a) assert(b). Assert the relationship between compile-time constants (buffer sizes, limits, unit conversions) to pin an invariant the types cannot express. Extends TB-01, which fixes the density but not the shape.",
-      "check": "For each assertion whose condition contains and/or, split it. For each conditional path that assumes a property of its input, add if (...) assert(...). For each pair of constants whose relationship must hold, add an assertion.",
+      "check": "For each assertion whose condition contains &&/||, split it. For each conditional path that assumes a property of its input, add if (...) assert(...). For each pair of constants whose relationship must hold, add an assertion.",
+      "severity": "block",
+      "enforcement": "mechanical",
+      "enforcedBy": "scripts/__check.sh (compound assert conditions), plus semantic self-check for implications and constant relationships"
+    },
+    "checkedArithmetic": {
+      "id": "TB-24",
+      "description": "Checked and bounded arithmetic. Never use raw +, -, *, / on untrusted or computed integers where overflow or underflow is possible, and never perform unchecked signed-to-unsigned or narrowing casts (e.g. i64 as usize). Use checked arithmetic (checked_add, checked_sub, checked_mul, checked_div) returning typed errors, or saturating_* when clamping is the domain rule. Never wrapping_* unless explicitly modeling modular arithmetic.",
+      "check": "Inspect integer arithmetic and casts on external or computed values. Reject silent overflow and unchecked narrowing or sign-loss casts. In Rust, enable clippy::arithmetic_side_effects, clippy::cast_sign_loss, and clippy::cast_possible_truncation.",
+      "severity": "block",
+      "enforcement": "semantic",
+      "enforcedBy": "the model, in the semantic self-check (and clippy/linter where supported)"
+    },
+    "statefulInvariants": {
+      "id": "TB-25",
+      "description": "Every stateful struct or state machine exposes a verify_invariants() (or assertInvariant()) method called after every public mutation. Postconditions must check an independent property — never re-derive the same formula as the implementation.",
+      "check": "For each stateful struct or state machine: verify an invariant-check method exists and is called after every mutating method (guarded by debug_assertions on hot paths if needed). Reject tautological postconditions that duplicate the implementation.",
       "severity": "block",
       "enforcement": "semantic",
       "enforcedBy": "the model, in the semantic self-check"
@@ -224,7 +240,7 @@
     "protocol": "Grep the corpus before inventing a shape. Cite the file and the pattern you copied, the same way you cite a test. Do not copy Zig idioms into another language: copy the shape, not the syntax. Never edit the corpus, and never gate it: it carries a VENDOR marker and __check.sh skips it."
   },
   "enforcementProtocol": {
-    "description": "Three rules are mechanical: __check.sh enforces them, and state-guard.ts runs it on every edit and write. Every other rule is semantic and rests on the model answering for it; no tooling checks it. Each rule states which it is, so nobody has to guess which rules are guaranteed.",
+    "description": "Mechanical rules run through __check.sh, which state-guard runs on every edit and write. Every other rule is semantic and rests on the model answering for it (plus language linters where configured). Each rule states its own enforcement, so nobody has to guess which rules are guaranteed.",
     "beforeOutput": "Run CodingStandard.check on every changed function.",
     "violationResponse": "Fix the violation. Do not emit the code.",
     "waiverProtocol": {

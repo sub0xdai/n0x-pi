@@ -4,7 +4,7 @@
   "description": "A design specification produced by brainstorm mode or grill sessions. Defines what to build, not how. Stored in docs/specs/<name>.md.",
 
   "sections": {
-    "required": ["purpose", "scope", "architecture", "failureModes"],
+    "required": ["purpose", "scope", "architecture", "invariants", "failureModes"],
     "optional": ["constraints", "testing", "migration", "reversibility"],
 
     "purpose": {
@@ -31,8 +31,13 @@
         "objectTypes": "array of { name: string, definition: string, identity: string, properties: array of { name: string, type: string, units?: string } }",
         "linkTypes": "array of { name: string, from: string, to: string, cardinality: 'one-to-one' | 'one-to-many' | 'many-to-many', inverse: string }",
         "actionTypes": "array of { name: string, objectType: string, changes: string[], validates: string[], sideEffects: string[], repeatBehavior: 'idempotent' | 'rejects-duplicate' }",
+        "capacityBounds": "array of { resource: string, maxCount: number, unit: string, onFull: string }",
         "interfaces": "array of { name: string, shape: string, implementedBy: string[] }"
       }
+    },
+    "invariants": {
+      "description": "Properties that must always hold across state transitions. Shared source of truth for runtime verify_invariants(), DST/property tests, formal models (TLA+/Kani), and telemetry.",
+      "shape": "array of { name: string, property: string, checkedBy: string[] }"
     },
     "failureModes": {
       "description": "Partial failures, retries, rollback, observability.",
@@ -57,8 +62,10 @@
   ],
 
   "validationRules": {
-    "allRequiredSectionsPresent": "purpose, scope, architecture, and failureModes must all be non-empty",
+    "allRequiredSectionsPresent": "purpose, scope, architecture, invariants, and failureModes must all be non-empty",
     "scopeIsExhaustive": "in + out + deferred must cover the full problem space — nothing unaddressed",
+    "invariantsNonEmpty": "at least one explicit invariant naming where it is checked (verify_invariants, DST, TLA+, telemetry)",
+    "capacityBoundsExplicit": "every stateful objectType, buffer, or queue declares its fixed upper bound and behavior when full (TB-05, TB-18)",
     "failureModesNonTrivial": "at least one failure mode beyond 'the whole thing crashes'",
     "alternativesAcknowledged": "if alternatives were discussed, the rejected ones must appear in an alternatives section",
     "everyMutationIsAnAction": "every state change in dataFlow names an actionType; a component with no actionType does not write",

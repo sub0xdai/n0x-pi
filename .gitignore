@@ -32,3 +32,20 @@ agent/bin/
 
 # Vendored reference corpus - 14M, shallow clone, refresh via coding-standard.referenceCheck
 reference/tigerbeetle/
+
+agent/skills/defuddle
+agent/skills/excalidraw-skill
+agent/skills/find-skills
+agent/skills/json-canvas
+agent/skills/knap
+agent/skills/obsidian-bases
+agent/skills/obsidian-cli
+agent/skills/obsidian-headless
+agent/skills/obsidian-markdown
+agent/skills/reverse-engineer-anything
+agent/skills/security-audit
+agent/skills/sesh
+agent/skills/stripe-best-practices
+agent/skills/stripe-directory
+agent/skills/stripe-projects
+agent/skills/upgrade-stripe

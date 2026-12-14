@@ -1,7 +1,7 @@
 {
   "$id": "https://pi.agent/primitives/check",
   "title": "Code Emission Check Protocol",
-  "description": "Enforcement protocol. Three mechanical rules run through __check.sh, which state-guard.ts calls on every edit and write. The fourteen semantic rules run through the agent self-check. Each rule carries its own enforcement in primitives/coding-standard.schema.json.",
+  "description": "Enforcement protocol. Mechanical rules run through __check.sh, which state-guard calls on every edit and write. Semantic rules run through the agent self-check. Each rule carries its own enforcement in primitives/coding-standard.schema.json.",
   "ruleClassification": {
     "mechanical": {
       "description": "Rules enforced by __check.sh through state-guard.ts. Not listed here: each rule in primitives/coding-standard.schema.json carries enforcement and enforcedBy.",
@@ -53,9 +53,11 @@
           "rule": {
             "type": "string",
             "enum": [
+              "TB-02",
               "TB-09",
               "TB-10",
               "TB-17",
+              "TB-23",
               "MD-01",
               "JSON-01",
               "SYSTEM"

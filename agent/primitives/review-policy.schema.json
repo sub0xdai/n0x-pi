@@ -32,6 +32,9 @@
       "question": "Are edge cases handled and invariants preserved?",
       "checks": [
         "Empty input, null/undefined/nil, zero, negative, max value",
+        "Checked arithmetic and safe casts — no silent overflow or unchecked signed-to-unsigned casts (TB-24)",
+        "Static allocation / explicit capacity bounds — no unbounded growth or post-init heap churn (TB-05)",
+        "Stateful structs expose verify_invariants() called after mutations; postconditions are non-tautological (TB-25)",
         "Off-by-one errors in loops and slices",
         "Race conditions if concurrency is involved",
         "Resource lifecycle — every opened handle/fd/connection closed on every path"
