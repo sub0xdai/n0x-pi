@@ -41,6 +41,7 @@ matrices, and computable validation rules.
 | `review-policy.schema.json` | Constraint | brilliance |
 | `check.schema.json` | Constraint | all code emission |
 | `measurement.schema.json` | Constraint | APPEND_SYSTEM.md (any number quoted), nuclear-review approvals |
+| `state-guard.json` | Constraint | state-guard.ts (pi.dev) and n0x-harness/cmd/state-guard (Antigravity) |
 
 ## Verification
 

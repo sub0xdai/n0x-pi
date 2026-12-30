@@ -23,9 +23,10 @@ notes. Without this pass, a deliberate constraint looks like an accident and get
    chosen for a reason, or it is a placeholder". A vague question returns a vague answer.
 2. **Locate the code.** `git blame -w -M -C` on the lines. The commit hash is the anchor for
    every later query.
-3. **Dispatch the evidence sweep in parallel.** One `Task` per evidence class, `researcher`
-   subagent, read-only. Each returns findings with citations, and says "nothing found" rather
-   than guessing.
+3. **Dispatch the evidence sweep in parallel.** One read-only worker per evidence class: in `agy`,
+   use `/home/m0xu/dotfiles/scripts/fanout scout` (DeepSeek) or parallel `invoke_subagent`
+   (`TypeName: "research"`) / `run_workflow`; in `pi`, use `Task` (`subagent_type: researcher`).
+   Each returns findings with citations, and says "nothing found" rather than guessing.
    - **History**: `git log -S '<symbol>' --oneline`, `git log --follow -- path`, the full body of
      the blamed commit, and the commits that changed the same lines since.
    - **Discussion**: `gh pr list --search '<symbol>'`, `gh pr view <n> --comments`, and the

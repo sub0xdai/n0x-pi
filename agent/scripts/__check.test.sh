@@ -296,6 +296,20 @@ OUTPUT=$("$CHECK" "$T8_TS")
 assert_eq "T-8: ts flags compound assert" "1" "$(rule_lines TB-23 "$OUTPUT")"
 rm "$T8_TS"
 
+T8_BLOOD=$(mktemp --suffix=.blood)
+printf '%s\n' \
+  'pub fn check(a: bool, b: bool) {' \
+  '  // prose comment' \
+  '  assert a' \
+  '  assert a && b' \
+  '  assert a || b // @waiver TB-23: coupled' \
+  '}' > "$T8_BLOOD"
+OUTPUT=$("$CHECK" "$T8_BLOOD")
+assert_json "T-8: blood output is valid JSON" "$OUTPUT"
+assert_eq "T-8: blood flags comment" "2" "$(rule_lines TB-17 "$OUTPUT")"
+assert_eq "T-8: blood flags compound assert" "4" "$(rule_lines TB-23 "$OUTPUT")"
+rm "$T8_BLOOD"
+
 echo ""
 echo "=== Results: $PASS passed, $FAIL failed ==="
 if [[ "$FAIL" -gt 0 ]]; then

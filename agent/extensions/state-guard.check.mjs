@@ -92,6 +92,22 @@ await mutate("edit", "a.ts");
 await bash("node --test");
 assert.equal((await settle())?.continue, true, "node --test is not a run artifact");
 
+writeFileSync(join(cwd, "main.blood"), "pub fn main() {}\n");
+await call("session_start", {});
+await mutate("edit", "main.blood");
+await bash("blood test");
+assert.equal((await settle())?.continue, true, "blood test is not a run artifact");
+
+await call("session_start", {});
+await mutate("edit", "main.blood");
+await bash("/home/m0xu/.blood/bin/blood check");
+assert.equal((await settle())?.continue, true, "blood check is not a run artifact");
+
+await call("session_start", {});
+await mutate("edit", "main.blood");
+await bash("blood run main.blood");
+assert.equal(await settle(), undefined, "blood run proves a .blood runtime diff");
+
 await call("session_start", {});
 await mutate("edit", "a.ts");
 await bash("npx tsc --noEmit && node bench.js");

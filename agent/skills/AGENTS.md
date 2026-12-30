@@ -77,8 +77,10 @@ require explicit invocation.
 |-------|-----------|-------------|-------------|
 | `adr` | `/skill:adr` | Create and manage Architecture Decision Records; "write an ADR", "document this decision", new dependency or pattern introduction | no |
 | `audit` | `/skill:audit` | Two-pass code audit; after implementing features, fixing multi-file bugs, or "audit this" | no |
+| `bash-style` | `/skill:bash-style` | YSAP Bash style guide (`/home/m0xu/1-projects/bash-style.md`); reading, writing, editing, or reviewing any `.sh`/`.bash` script | no |
 | `cloudflare-devops` | `/skill:cloudflare-devops` | Cloudflare deployments, wrangler, Pages/Workers, CI/CD, domain management, tunnel setup | no |
 | `diff-review` | `/skill:diff-review` | Visual HTML diff review of branches, commits, PRs, or working tree changes | no |
+| `fanout` | `/skill:fanout` | Wide read-only DeepSeek fan-out (20-30+ ideation/repo scouts) and cross-model Pass 2 audit via `~/dotfiles/scripts/fanout` | fanout |
 | `handoff` | `/skill:handoff` | "write a handoff", "summarise this session", wrapping up a session | no |
 | `humanizer` | `/skill:humanizer` | Removing AI-generated writing patterns from text; editing/reviewing for natural voice | no |
 | `mode` | `/skill:mode` | Routed rigor for a non-trivial task; classifies into investigate, fix, feature, refactor, perf, or land, prints the steps, and holds the turn to that shape's exit condition | no |
@@ -94,6 +96,7 @@ require explicit invocation.
 | `why` | `/skill:why` | Reconstruct the intent behind code from git history, PR discussion, repo docs, and vault notes in parallel; "why is this like this", "is this deliberate" | no |
 | `benchmark-checklist` | `/skill:benchmark-checklist` | Vet a perf number before reporting or acting on it; a speedup, regression, or tool choice | vendored |
 | `blast-radius` | `/skill:blast-radius` | What a change breaks beyond the diff, with the safety fact proven by running code | vendored |
+| `blood` | `/skill:blood` | Write, test, and ship Blood code (`.blood`, `package.blood`, `workspace.blood`, `@derive`, Blood diagnostics) | vendored: references/, examples/ |
 | `correct` | `/skill:correct` | Turn repeated agent mistakes into architecture, types, or a lint whose error names the fix | vendored |
 | `socratic-tutor` | `/skill:socratic-tutor` | Structured Socratic tutoring ("teach me", "tutor me", "quiz me", "drill me", "help me master"): diagnostic placement, 0–5 skill map, spaced review, final assessment | vendored |
 | `statechart` | `/skill:statechart` (explicit only) | TLA+ model of a state machine, checked by TLC, drawn as a Mermaid statechart with the shortest path to each broken rule | vendored: scripts/ |

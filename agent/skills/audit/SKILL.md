@@ -11,7 +11,7 @@ Two-pass audit on recent changes or specified files. Pass 1 is adversarial and r
 
 **Pass 1 — Adversarial deep audit.** You (the agent) adopt an adversarial mindset: assume every line is wrong until you prove it correct. Read the diff, run verification commands, and produce a structured report covering all checklist categories. **Do not fix anything during Pass 1.** Only read, grep, and run verification — report every finding.
 
-**Pass 2 — Standard review second opinion.** After Pass 1 findings are fixed, dispatch `Task` with `subagent_type: reviewer` over the diff plus the final state. Hand it the diff, the stated requirements, and the verification commands; do not hand it Pass 1's reasoning, which would anchor it. Ask: *"Would a fresh reviewer approve this?"* Produce `verdict: approve` or `verdict: change requested` with specific issues. If `Task` is unavailable, run the pass in-process and say in the report that the second opinion shared the author's context.
+**Pass 2 - Standard review second opinion.** After Pass 1 findings are fixed, dispatch an independent reviewer over the diff plus the final state: in `agy`, prefer cross-model `/home/m0xu/dotfiles/scripts/fanout audit --cwd <repo> --req "<requirements>"` (or `invoke_subagent` with `Role: "Pass 2 Auditor"`); in `pi`, dispatch `Task` with `subagent_type: reviewer`. Hand it the diff, the stated requirements, and the verification commands; do not hand it Pass 1's reasoning, which would anchor it. Ask: *"Would a fresh reviewer approve this?"* Produce `verdict: approve` or `verdict: change requested` with specific issues. If no subagent/fanout runner is available, run the pass in-process and say in the report that the second opinion shared the author's context.
 
 **Adversarial escalation (Pass 2 variant).** For security-critical changes only, re-run the adversarial checklist instead of the standard review. The three narrow triggers:
 
@@ -45,6 +45,7 @@ Before starting the audit, detect the project's stack from these signals (check 
 | `package.json` (default) | npm | `npx tsc --noEmit` | `npm test` | `npx eslint` |
 | `deno.json` or `deno.lock` | Deno | `deno check` | `deno test` | `deno lint` |
 | `Cargo.toml` | Rust | `cargo check` | `cargo test` | `cargo clippy` |
+| `package.blood` or `workspace.blood` | Blood | `blood check` | `blood test` | `blood lint` |
 | `pyproject.toml` + `uv.lock` | Python (uv) | `uv run mypy` | `uv run pytest` | `uv run ruff check` |
 | `pyproject.toml` (default) | Python | `python -m mypy` | `python -m pytest` | `python -m ruff check` |
 | `go.mod` | Go | `go vet` | `go test ./...` | `golangci-lint run` |
@@ -281,16 +282,19 @@ Pass 1's findings. A fresh reviewer is thorough and fair, not adversarial. The q
 
 ### What to do
 
-1. Dispatch `Task` with `subagent_type: reviewer`. Hand it the diff, the stated requirements, and
-the verification commands. Do not hand it Pass 1's reasoning, which anchors it.
+1. Dispatch an independent reviewer:
+   - In `agy` (cross-model, preferred): run `/home/m0xu/dotfiles/scripts/fanout audit --cwd <repo> --model deepseek/deepseek-v4-pro --req "<requirements + verification commands>"`.
+   - In `agy` (same-provider fallback): call `invoke_subagent` (`TypeName: "research"`, `Role: "Pass 2 Auditor"`).
+   - In `pi`: dispatch `Task` with `subagent_type: reviewer`.
+   Hand it the diff, the stated requirements, and the verification commands. Do not hand it Pass 1's reasoning, which anchors it.
 2. Ask it to re-read the final diff (original change plus applied fixes), verify every Pass 1
    finding against the current code, then look for regressions and missed issues.
 3. Require a quote for each PASS: the command it ran and its output, or the file:line it read. A
    PASS with no evidence is rejected and the step is rerun.
-4. Collect the verdict and fold it into the report below, attributed as the reviewer's.
+4. Collect the verdict and fold it into the report below, attributed as the reviewer's (naming the model used).
 
-If `Task` is unavailable, run the pass in-process and say in the report that the second opinion
-shared the author's context, which weakens it.
+If neither `fanout`, `invoke_subagent`, nor `Task` is available, run the pass in-process and say in
+the report that the second opinion shared the author's context, which weakens it.
 
 ### Pass 2 report format
 

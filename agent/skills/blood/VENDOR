@@ -1,0 +1,6 @@
+Third-party skill bundled with the Blood toolchain.
+Upstream: https://github.com/anomalyco/blood
+Version: v0.0.27
+Refresh: rm -rf ~/.pi/agent/skills/blood && mkdir -p ~/.pi/agent/skills/blood && cp -a ~/.blood/default/share/skill/{SKILL.md,references,examples,.version} ~/.pi/agent/skills/blood/
+Note: std.sig and pkg.sig are omitted; use `blood map --sig` and `blood pkg search` offline.
+This marker exempts the tree from __check.sh and state-guard, because the house rules cover code we write, not upstream prose.

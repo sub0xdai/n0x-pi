@@ -41,43 +41,34 @@ const INITIAL: Observed = {
 };
 
 const GATE = join(homedir(), ".pi", "agent", "scripts", "__check.sh");
+const RULES_PATH = join(homedir(), ".pi", "agent", "primitives", "state-guard.json");
+
+interface GuardRules {
+  runCommand: string;
+  testOnly: string;
+  verifyCommand: string;
+  runtimeSuffix: string;
+  gatedSuffix: string;
+  inPlaceEdit: string;
+  pageVerb: string;
+  tempPrefixes: string[];
+  maxShellGated: number;
+}
+
+const RULES: GuardRules = JSON.parse(readFileSync(RULES_PATH, "utf8")) as GuardRules;
 
 const RUN_OPTIONS = { encoding: "utf8" as const, timeout: 15_000 };
 
 const runGate = promisify(execFile);
 
-const SEGMENT_START = "(?:^|[;&|(]\\s*|\\bsudo\\s+|\\benv\\s+)";
-
-const RUN_COMMAND = new RegExp(
-  SEGMENT_START +
-    "(?:curl|wget|playwright|puppeteer|bats|node|uvx" +
-    "|(?:npm|pnpm|yarn)\\s+(?:run|start|exec)|bun\\s+(?:run|x)" +
-    "|deno\\s+run|go\\s+run|cargo\\s+run|python3?|uv\\s+run|\\.{0,2}/[\\w./-]+)"
-);
-
-const TEST_ONLY = new RegExp(
-  "\\b(pytest|jest|vitest|mocha|tsc|eslint|ruff|mypy|clippy|typecheck)\\b" +
-    "|(?:^|\\s)--test\\b" +
-    "|(?:npm|pnpm|yarn|bun)\\s+(?:run\\s+)?test\\b"
-);
-
-const VERIFY_COMMAND =
-  /\b(__check|test|check|lint|build|clippy|typecheck|tsc|pytest|ruff|mypy|eslint|biome|gradle)\b/;
-
-const RUNTIME_SUFFIX = new RegExp(
-  "\\.(ts|tsx|js|jsx|mjs|cjs|rs|go|py|rb|sh|bash|java|c|cc|cpp|swift|kt" +
-    "|css|html|vue|svelte|astro|scss)$",
-  "i"
-);
+const RUN_COMMAND = new RegExp(RULES.runCommand);
+const TEST_ONLY = new RegExp(RULES.testOnly);
+const VERIFY_COMMAND = new RegExp(RULES.verifyCommand);
+const RUNTIME_SUFFIX = new RegExp(RULES.runtimeSuffix, "i");
 
 const PAGE_SERVER = "mcp__kitesurf__";
-
-const PAGE_VERB =
-  "screenshot|snapshot|navigate|click|fill|press|evaluate|wait|drag" +
-  "|hover|type_text|upload|new_page|emulate|resize|console|network";
-
+const PAGE_VERB = RULES.pageVerb;
 const PAGE_TOOL = new RegExp(PAGE_VERB);
-
 const PAGE_SCRIPT = new RegExp(`${PAGE_SERVER}\\w*(?:${PAGE_VERB})`);
 
 function isRuntime(path: string): boolean {
@@ -245,16 +236,10 @@ async function gateViolations(file: string): Promise<string[]> {
   }
 }
 
-const MAX_SHELL_GATED = 10;
-
-const GATED_SUFFIX = new RegExp(
-  "\\.(ts|tsx|js|jsx|mjs|cjs|sh|bash|py|rb|rs|go|java|c|cc|cpp|h|hpp|swift|kt" +
-    "|json|jsonl|md|toml|yml|yaml|sql|conf)([\\s\"';)|]|$)"
-);
-
-const IN_PLACE_EDIT = /\b(?:sed|perl)\s+-[a-zA-Z]*i|\bdd\b[^|;&]*\bof=|\btruncate\s+/;
-
-const TEMP_PREFIXES = ["/tmp/", "/dev/null", "/dev/stdout", "/dev/stderr", "/var/folders/"];
+const MAX_SHELL_GATED = RULES.maxShellGated;
+const GATED_SUFFIX = new RegExp(RULES.gatedSuffix);
+const IN_PLACE_EDIT = new RegExp(RULES.inPlaceEdit);
+const TEMP_PREFIXES = RULES.tempPrefixes;
 
 function isTemporary(target: string): boolean {
   const environmentTmp = tmpdir();

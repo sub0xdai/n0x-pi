@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "runCommand": "(?:^|[;&|(]\\s*|\\bsudo\\s+|\\benv\\s+)(?:curl|wget|playwright|puppeteer|bats|node|uvx|(?:npm|pnpm|yarn)\\s+(?:run|start|exec)|bun\\s+(?:run|x)|deno\\s+run|go\\s+run|cargo\\s+run|blood\\s+run|python3?|uv\\s+run|\\.{0,2}/[\\w./-]+)",
+  "testOnly": "\\b(pytest|jest|vitest|mocha|tsc|eslint|ruff|mypy|clippy|typecheck)\\b|(?:^|\\s)--test\\b|(?:npm|pnpm|yarn|bun)\\s+(?:run\\s+)?test\\b|\\bgo\\s+test\\b|\\bcargo\\s+test\\b|\\bblood\\s+(?:test|check|lint)\\b",
+  "verifyCommand": "\\b(__check|test|check|lint|build|clippy|typecheck|tsc|pytest|ruff|mypy|eslint|biome|gradle)\\b",
+  "runtimeSuffix": "\\.(ts|tsx|js|jsx|mjs|cjs|rs|go|blood|py|rb|sh|bash|java|c|cc|cpp|swift|kt|css|html|vue|svelte|astro|scss)$",
+  "gatedSuffix": "\\.(ts|tsx|js|jsx|mjs|cjs|sh|bash|py|rb|rs|go|blood|java|c|cc|cpp|h|hpp|swift|kt|json|jsonl|md|toml|yml|yaml|sql|conf)([\\s\"';)|]|$)",
+  "inPlaceEdit": "\\b(?:sed|perl)\\s+-[a-zA-Z]*i|\\bdd\\b[^|;&]*\\bof=|\\btruncate\\s+",
+  "pageVerb": "screenshot|snapshot|navigate|click|fill|press|evaluate|wait|drag|hover|type_text|upload|new_page|emulate|resize|console|network",
+  "tempPrefixes": [
+    "/tmp/",
+    "/dev/null",
+    "/dev/stdout",
+    "/dev/stderr",
+    "/var/folders/"
+  ],
+  "maxShellGated": 10
+}
