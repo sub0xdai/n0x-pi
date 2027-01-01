@@ -10,6 +10,28 @@
       "description": "Chrome DevTools over the kitesurf browser: navigate, snapshot, act, screenshot, read console and network",
       "exposure": "deferred",
       "timeout": 120
+    },
+    "atuin": {
+      "command": "/home/m0xu/.local/share/mise/shims/atuin",
+      "args": [
+        "mcp"
+      ]
+    },
+    "qmd": {
+      "command": "/home/m0xu/.bun/bin/qmd",
+      "args": [
+        "mcp"
+      ],
+      "description": "Local hybrid markdown search (BM25 + vector + rerank) over sub0x_vault",
+      "exposure": "deferred"
+    },
+    "openboard": {
+      "command": "/home/m0xu/.local/bin/openboard",
+      "args": [
+        "mcp"
+      ],
+      "description": "Task board and time tracking over openboard",
+      "exposure": "deferred"
     }
   }
 }

@@ -1,4 +1,4 @@
-# Themes — Directory Contract
+# Themes - Directory Contract
 
 Agents editing or creating themes under `~/.pi/agent/themes/` must follow this contract.
 
@@ -25,28 +25,25 @@ and pi packages.
 
 - Place in `~/.pi/agent/themes/` for global, `.pi/themes/` for project-local
 - Use pi's theme schema reference: `https://raw.githubusercontent.com/earendil-works/pi-mono/main/packages/coding-agent/src/modes/interactive/theme/theme-schema.json`
-- Themes hot-reload automatically — no restart needed
+- Themes hot-reload automatically - no restart needed
 
 ### Active Theme
 
-Current: **vanilla-amoled** (set in `~/.pi/agent/settings.json`)
+Current: **system** (built-in, set in `~/.pi/agent/settings.json`)
 
 ## Theme Index
 
 | Theme | Source | Notes |
 |-------|--------|-------|
-| `vanilla-amoled` | `~/.pi/agent/themes/vanilla-amoled.json` | User-created, active |
+| `system` | built-in | Active default (uses terminal palette) |
+| `vanilla-amoled` | `~/.pi/agent/themes/vanilla-amoled.json` | User-created |
 | `kanso-ink` | `~/.pi/agent/themes/kanso-ink.json` | User-created |
-| `blackboard` | `pi-blackboard-theme` package | From npm |
-| `blackboard-pro` | `pi-blackboard-theme` package | From npm |
-| ANSI themes (various) | `pi-ansi-themes` package (git) | Collection |
-| Additional themes | `pi-themes` package (git) | Collection |
 
 ## Work Guidance
 
-- Themes are purely visual — no behavioral side effects
+- Themes are purely visual - no behavioral side effects
 - Do not edit package themes in `npm/node_modules/` or `git/`
-- To switch themes: use `/settings` in interactive mode or edit `settings.json` → `theme`
+- To switch themes: use `/settings` in interactive mode or edit `settings.json` -> `theme`
 
 ## Verification
 
@@ -55,4 +52,4 @@ Current: **vanilla-amoled** (set in `~/.pi/agent/settings.json`)
 
 ## Child DOX Index
 
-None — themes are flat JSON files with no sub-structure.
+None - themes are flat JSON files with no sub-structure.

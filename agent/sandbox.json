@@ -55,7 +55,8 @@
       "api.github.com",
       "archlinux.org",
       "*.archlinux.org",
-      "aur.archlinux.org"
+      "aur.archlinux.org",
+      "testudo.vip"
     ],
     "allowLocalBinding": true
   }

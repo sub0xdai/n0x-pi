@@ -1,7 +1,7 @@
 # Harness map
 
 Drawn 2026-10-17 from the live tree at `~/.pi/agent` (pi 1.3.0), not from memory or docs.
-Re-verified 2026-11-05 on pi 1.5.0: every count below still matches disk.
+Re-verified on pi 1.12.0: every count below matches disk.
 Every count was read off disk at draw time, and every diagram below was rendered to check it,
 not eyeballed. Regenerate with:
 
@@ -17,10 +17,10 @@ candidates from the merge incident. Delete them once reviewed.
 | Layer | Count | What it is |
 |---|---|---|
 | system prompt | 2 files | `APPEND_SYSTEM.md` + `AGENTS.md` (DOX root) |
-| control plane | 5 extensions + 8 packages | code that acts on the agent loop |
-| execution plane | 35 skills + 6 prompts | text the model follows |
-| documentation plane | 5 primitives + 5 `AGENTS.md` | schemas and DOX contracts describing the rest |
-| mechanical plane | 1 gate + 1 test + 1 hook + 1 scrubber | `__check.sh`, `__check.test.sh`, `.githooks/pre-commit`, `scrub.py` |
+| control plane | 7 extensions + 9 packages | code that acts on the agent loop |
+| execution plane | 26 first-party + 17 third-party + 7 ponytail skills + 6 prompts | text the model follows |
+| documentation plane | 6 primitives + 5 `AGENTS.md` | schemas, runtime config, and DOX contracts describing the rest |
+| mechanical plane | 4 scripts + 1 hook + 1 scrubber | `__check.sh`, `__check.test.sh`, `__render-diagrams.mjs`, `sync-agy-skills.sh`, `.githooks/pre-commit`, `scrub.py` |
 
 ## 1. What pi loads
 
@@ -29,19 +29,19 @@ readable in a terminal.
 
 ```mermaid
 flowchart TB
-    P["pi 1.3.0"]
+    P["pi 1.12.0"]
     SP["system prompt"]
     SET["settings.json"]
     subgraph CTL["control plane"]
-        EXT["extensions 5"]
-        PKG["packages 8"]
+        EXT["extensions 7"]
+        PKG["packages 9"]
     end
     subgraph EXE["execution plane"]
-        SK["skills 35"]
+        SK["skills 26 + 17 + 7"]
         PR["prompts 6"]
     end
     subgraph DOC["documentation"]
-        PRI["primitives 5"]
+        PRI["primitives 6"]
         DOX["AGENTS.md 5"]
     end
     subgraph COS["cosmetic"]
@@ -60,17 +60,20 @@ flowchart TB
 
 | Box | Members |
 |---|---|
-| extensions 5 | `herdr-agent-state`, `jev-sieve`, `notifications`, `state-guard`, `tmux-manager` |
-| packages 8 | `pi-web-access`, `@upstash/context7-pi`, `@ff-labs/pi-fff`, `@tungthedev/pi-extensions`, `@yeliu84/pi-model-router`, `ponytail`, `git:pi-ask`, `vim-motions-pi` |
-| skills 35 | `adr`, `appimage-integrate`, `audit`, `benchmark-checklist`, `blast-radius`, `bridge-recon`, `cloudflare-devops`, `correct`, `cover-letter`, `create-formal-verification-skill`, `diff-review`, `ffmpeg-composite`, `graphify`, `handoff`, `humanizer`, `maintain-formal-verification-skill`, `mode`, `nuclear-review`, `onchain`, `project-orientation`, `prolong`, `scythe`, `shannon`, `sharpen`, `statechart`, `ste-writing`, `teach`, `typesafe-ai`, `typescript-best-practices`, `vault-context`, `verify-ui`, `video-render-qa`, `vox`, `why`, `yt-dlp-download` |
+| extensions 7 | `atuin`, `compact-tui`, `herdr-agent-state`, `jev-sieve`, `notifications`, `state-guard`, `tmux-manager` |
+| packages 9 | `pi-web-access`, `@upstash/context7-pi`, `@ff-labs/pi-fff`, `@tungthedev/pi-extensions`, `@yeliu84/pi-model-router`, `ponytail`, `git:pi-ask`, `vim-motions-pi`, `pi-sandbox` |
+| first-party skills 26 (`~/.pi/agent/skills/`) | `adr`, `audit`, `bash-style`, `benchmark-checklist`, `blast-radius`, `blood`, `cloudflare-devops`, `correct`, `diff-review`, `fanout`, `handoff`, `humanizer`, `mode`, `nuclear-review`, `project-orientation`, `prolong`, `shannon`, `socratic-tutor`, `statechart`, `ste-writing`, `typesafe-ai`, `typescript-best-practices`, `vault-context`, `verify-ui`, `vox`, `why` |
+| third-party skills 17 (`~/.agents/skills/`) | `defuddle`, `excalidraw-skill`, `find-skills`, `json-canvas`, `knap`, `obsidian-bases`, `obsidian-cli`, `obsidian-headless`, `obsidian-markdown`, `reverse-engineer-anything`, `security-audit`, `sesh`, `stripe-best-practices`, `stripe-directory`, `stripe-projects`, `ui-design-system`, `upgrade-stripe` |
+| ponytail skills 7 | `ponytail`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, `ponytail-review`, `ponytail-task-to-pr` |
 | prompts 6 | `brainstorm`, `brilliance`, `grill-me`, `grill-with-docs`, `scythe-cutlist`, `tigerbeetle` |
-| primitives 5 | `check`, `coding-standard`, `measurement`, `review-policy`, `spec` |
+| primitives 6 | `check`, `coding-standard`, `measurement`, `review-policy`, `spec`, `state-guard` |
+| themes 2 | `kanso-ink`, `vanilla-amoled` (`system` is built-in and active) |
+| scripts 4 (`agent/scripts/`) | `__check.sh`, `__check.test.sh`, `__render-diagrams.mjs`, `sync-agy-skills.sh` |
 
 MCP was broken when this map was drawn and is fixed now. `npm:pi-mcp-adapter` was declared with
 nothing installed behind it, so pi wrote `extensions: ["-builtin:mcp"]` into `settings.json` and
 switched off its own MCP support. The declaration is gone, the `-builtin:mcp` line is gone, and
-the `kitesurf` chrome-devtools server was migrated from `~/.pi/.mcp.json`, a path pi 1.3.0 does
-not read, to `agent/mcp.json`, where it connects with 32 tools.
+`agent/mcp.json` now configures 4 MCP servers (`kitesurf`, `atuin`, `qmd`, `openboard`).
 
 ## 2. The gate chain
 
@@ -143,7 +146,7 @@ rule now states its own `enforcement` and `enforcedBy`.
 ```mermaid
 flowchart TB
     subgraph PO["PONYTAIL - default"]
-        P1["6 skills"]
+        P1["7 skills"]
         P2["refusals, no artifact"]
     end
     subgraph VO["VOX - goal to verified change"]

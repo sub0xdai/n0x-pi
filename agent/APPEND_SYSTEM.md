@@ -1,8 +1,13 @@
+Pi loads `APPEND_SYSTEM.md` globally across all working directories (including outside `~`), while `~/AGENTS.md` is the canonical universal reference.
+
 ## Git, Scripting, and Networking
 
+- **Formatting**: Never use the em dash (U+2014); use plain `-`. In long Markdown files, put each full sentence on its own line.
 - **Git commits**: Never add `Co-authored-by`, `Signed-off-by`, or any trailer lines.
-- **Scripting**: Prefer Blood (`.blood`, `/skill:blood`) for new helper, one-off, and automation scripts. Fall back to Go when Blood's pre-alpha stdlib or unaudited TLS/crypto is a blocker. Python only for Python-only libraries (e.g., Presidio).
+- **Engineering hygiene**: Never manually edit `CHANGELOG.md` or auto-generated files; reproduce bugs E2E first; fix lint/test failures on sight; run project verification before committing.
+- **Scripting**: Prefer Blood (`.blood`, `/skill:blood`) for new helper, one-off, and automation scripts. Fall back to Go when Blood's pre-alpha stdlib or unaudited TLS/crypto is a blocker. Python only for Python-only libraries (e.g., Presidio); do not use other scripting languages unless explicitly requested.
 - **Server binding (always on)**: Ports `3000-3010` only; check free with `ss -ltn | grep -q ":<port> "`; bind `0.0.0.0` (never localhost/127.0.0.1); report `http://100.65.87.4:<port>` (`tailscale ip -4`).
+- **Excalidraw diagrams**: Default dir `~/1-projects/vaults/sub0x_vault/3-resource/excalidraw/` (`.excalidraw.md` + exports); only inside a repo when requested.
 
 ## Code Search
 
@@ -56,11 +61,11 @@ Turns progress `DISCOVER (read/grep/ls) -> MUTATE (edit/write) -> VERIFY (run ar
 - **Read before write**: Never edit/overwrite an existing file unread in this session (enforced by `state-guard`).
 - **Verify after mutate**: Passing tests/lints are a proxy. Runtime-surface diffs require running the artifact and quoting output (stdout, HTTP trace, or `kitesurf` screenshot).
 - **Measurements**: Every quoted perf number carries the fields in `~/.pi/agent/primitives/measurement.schema.json`.
-- **Mechanical gate**: `state-guard` runs `__check.sh` after every `edit`/`write` (`TB-02`, `TB-09`, `TB-10`, `TB-17`, `TB-23`, `MD-01`, `JSON-01`). Fix all violations before settling.
+- **Mechanical gate**: `state-guard` runs `~/.pi/agent/scripts/__check.sh` after every `edit`/`write` (`TB-02`, `TB-09`, `TB-10`, `TB-17`, `TB-23`, `MD-01`, `JSON-01`). Fix all violations before settling.
 
 ## Emission Protocol
 
 1. Fix every mechanical violation reported by `state-guard`.
-2. Self-check semantic rules in `primitives/coding-standard.schema.json` (PASS, WAIVED, or FIXED); halt with `[VERIFIED: BLOCKED]` after 3 failed attempts.
+2. Self-check semantic rules in `~/.pi/agent/primitives/coding-standard.schema.json` (PASS, WAIVED, or FIXED); halt with `[VERIFIED: BLOCKED]` after 3 failed attempts.
 3. Follow every emitted code block with:
    `[VERIFIED] Mechanical: Pass | Semantic: Pass | Waivers: N | shaped-by: RULE (choice), ...`

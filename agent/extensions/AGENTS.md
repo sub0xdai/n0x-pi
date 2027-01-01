@@ -1,11 +1,11 @@
-# Extensions — Directory Contract
+# Extensions - Directory Contract
 
 Agents editing or creating extensions under `~/.pi/agent/extensions/` must follow this
 contract and the boundary rules in `~/.pi/agent/AGENTS.md`.
 
 ## Purpose
 
-Extensions are TypeScript modules that modify the pi harness runtime — lifecycle hooks,
+Extensions are TypeScript modules that modify the pi harness runtime - lifecycle hooks,
 TUI manipulation, or persistent transport. They are not general-purpose tools. General
 logic belongs in shell scripts (`~/dotfiles/scripts/`), invoked via the native `bash` tool.
 
@@ -22,9 +22,9 @@ logic belongs in shell scripts (`~/dotfiles/scripts/`), invoked via the native `
 Every extension must pass one of these three criteria. If it passes none, it is an
 Execution Plane Leakage and must be flagged.
 
-1. **Lifecycle Interception** — Blocks or modifies the agent event loop
-2. **TTY/UI Manipulation** — Alters harness visual rendering in the terminal
-3. **Persistent Transport Protocol** — Requires a stateful socket connection to an
+1. **Lifecycle Interception** - Blocks or modifies the agent event loop
+2. **TTY/UI Manipulation** - Alters harness visual rendering in the terminal
+3. **Persistent Transport Protocol** - Requires a stateful socket connection to an
    external API
 
 ### Creation Rules
@@ -46,6 +46,7 @@ Extensions from pi packages live in `~/.pi/agent/npm/node_modules/` or
 
 | File | Criterion | Purpose |
 |------|-----------|---------|
+| `atuin.ts` | Lifecycle Interception (#1) | Tracks pi `bash` commands in Atuin history with author `pi` via `session_start`, `tool_call`, and `tool_execution_end` |
 | `notifications.ts` | Lifecycle Interception (#1) | Hooks `tool_execution_start/end` and `agent_end` to send desktop and OSC 777 terminal notifications |
 | `tmux-manager.ts` | Lifecycle Interception (#1) | Registers tmux tool (tmux_new_session, capture_pane, send_keys, kill_session) for tmux session management |
 | `jev-sieve.ts` | Lifecycle Interception (#1) | Hooks `tool_result` to judge large read/bash/grep results block by block and replace confident-irrelevant blocks with a cache-backed stub; the judgment runs in `~/dotfiles/scripts/jev.sh`. Defaults to `off`, and a result whose path, content, or task names a secret is never sent, never cached, and never modified. A reading whose served model is not the pinned one is discarded as no reading |
@@ -58,19 +59,20 @@ Extensions from pi packages live in `~/.pi/agent/npm/node_modules/` or
 | Package | Extension | Purpose |
 |---------|-----------|---------|
 | `pi-web-access` | web tools | Registers `web_search`, `source_check`, `fetch_content`, `get_search_content`, plus the WebSearch/WebSummary/FetchUrl shims and the curator layer |
-| `@tungthedev/pi-extensions` | boxed editor, subagents | Floating detached input box with extensible status row and fixed editor mode; Task subagents writing to `~/.pi/subagents/sessions/` |
-| `@ff-labs/pi-fff` | path and content search | Registers `ffgrep` and `fffind`; frecency and history stores live in `agent/fff/` |
+| `@tungthedev/pi-extensions` | subagents (boxed editor excluded) | Task subagents writing to `~/.pi/subagents/sessions/`; `editor.js`, `mermaid.js`, `web.js`, and `openai-responses-image-patch.js` are excluded in `settings.json` |
+| `@ff-labs/pi-fff` | path and content search | Registers `ffgrep` and `fffind`; frecency and history stores live in `agent/pi-fff/` |
 | `eko24ive/pi-ask` | ask gate | Registers `ask_user` and the ask-user skill; keymaps and model settings in `eko24ive-pi-ask.json` |
 | `@upstash/context7-pi` | docs lookup | Registers `resolve-library-id` and `query-docs`, plus the context7-docs skill |
 | `@yeliu84/pi-model-router` | model routing | Per-turn model selection, configured in `agent/model-router.json` |
-| `ponytail` | none | Ships 6 skills, no extension code |
-| `vim-motions-pi` | vim keybindings | Registers `VimEditor` through `ctx.ui.setEditorComponent` on `session_start`, the same event the boxed editor uses, and it is last in `settings.json`, so it takes the slot. Neither editor composes with the other: `VimEditor` and `CodexBoxedEditor` both extend the base `CustomEditor` and neither class is exported, so load order only decides which one is lost. `VimEditor` imports from `@mariozechner/pi-coding-agent@0.73.1`, a hoisted duplicate, while the running core is 0.87.0 |
+| `ponytail` | none | Ships 7 skills, no extension code |
+| `vim-motions-pi` | vim keybindings | Registers `VimEditor` through `ctx.ui.setEditorComponent` on `session_start`. `settings.json` excludes `!dist/extensions/editor.js` from `@tungthedev/pi-extensions`, so `VimEditor` no longer collides with `CodexBoxedEditor` |
+| `pi-sandbox` | execution sandbox | Configured in `agent/sandbox.json`; enforces filesystem and network sandboxing for tool execution |
 
 `pi list` is the source of truth for what is registered. Pi reconciles `settings.json`
 against installed packages on startup, so the array is not stable across runs.
 
 Also sitting in this directory but not an extension: `eko24ive-pi-ask.json`, which is
-package config, and `state-guard.check.mjs`, which is the self-check for `state-guard.ts`
+package config, plus `state-guard.check.mjs` and `compact-tui.check.mjs`, which are self-checks
 (`.mjs` is not loaded by `discoverExtensionsInDir`, which accepts only `.ts` and `.js`).
 
 ## Work Guidance
@@ -80,7 +82,7 @@ package config, and `state-guard.check.mjs`, which is the self-check for `state-
 When encountering an extension that fails all three litmus test criteria:
 1. Note in response: "⚠️ `<name>.ts` is an Execution Plane Leakage..."
 2. Prefer the native path: use `bash` with the equivalent CLI command instead of the extension's registered tool
-3. **Defer cleanup** — do not delete or refactor autonomously; let the human decide
+3. **Defer cleanup** - do not delete or refactor autonomously; let the human decide
 
 ### Editing Extensions
 

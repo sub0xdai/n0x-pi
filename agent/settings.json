@@ -15,7 +15,15 @@
   ],
   "packages": [
     "npm:pi-web-access",
-    "git:github.com/DietrichGebert/ponytail",
+    {
+      "source": "git:github.com/DietrichGebert/ponytail",
+      "skills": [
+        "-skills/ponytail-audit/SKILL.md",
+        "-skills/ponytail-debt/SKILL.md",
+        "-skills/ponytail-gain/SKILL.md",
+        "-skills/ponytail-review/SKILL.md"
+      ]
+    },
     "npm:@upstash/context7-pi",
     "npm:@yeliu84/pi-model-router",
     {
@@ -47,8 +55,16 @@
   "tuiMode": "fullscreen",
   "skills": [
     "!~/.agents/skills/**",
+    "+~/.agents/skills/find-skills/SKILL.md",
+    "+~/.agents/skills/knap/SKILL.md",
+    "+~/.agents/skills/obsidian-bases/SKILL.md",
+    "+~/.agents/skills/obsidian-cli/SKILL.md",
+    "+~/.agents/skills/obsidian-headless/SKILL.md",
+    "+~/.agents/skills/obsidian-markdown/SKILL.md",
     "+~/.agents/skills/sesh/SKILL.md",
+    "+~/.agents/skills/stripe-projects/SKILL.md",
     "+~/.agents/skills/ui-design-system/SKILL.md",
+    "+~/.agents/skills/upgrade-stripe/SKILL.md",
     "-skills/adr/SKILL.md",
     "-skills/audit/SKILL.md",
     "-skills/blast-radius/SKILL.md",

@@ -31,10 +31,10 @@ thing to drift.
 
 | Path | Purpose | Rule |
 |---|---|---|
-| `skills/` | Behavioral workflows, one directory per skill | exactly one `SKILL.md`, no other files unless the skill ships an asset |
+| `skills/` | Behavioral workflows, one directory per skill | `SKILL.md` only, unless the skill ships an asset or is vendored (`VENDOR`, `references/`, `scripts/`, `examples/`) |
 | `prompts/` | Reusable instruction templates, invoked as `/<name>` | self-contained; no dependency on an extension |
 | `extensions/` | Hooks into the pi event loop, `.ts` only | must pass the boundary test below |
-| `primitives/` | Typed ground truth, `.schema.json` only | typed data, never prose instruction |
+| `primitives/` | Typed ground truth, `.schema.json` or `.json` | typed data, never prose instruction |
 | `themes/` | pi theme JSON | one theme per file |
 | `scripts/` | The mechanical gate and its test | loaded by `state-guard`, not by pi |
 | `~/dotfiles/scripts/` | Executable logic that skills invoke | absolute paths only |
@@ -75,7 +75,7 @@ adapter package: pi answers a declared MCP extension by writing `extensions:
 
 ### Verification
 
-- `bash scripts/__check.test.sh` - the gate's own tests (28)
+- `bash scripts/__check.test.sh` - the gate's own tests (37)
 - `node extensions/state-guard.check.mjs` - the runtime guard's assertions
 - `__check.sh` runs automatically after every `edit` and `write`, and on files a bash call
   changed inside a git repository. A failing gate is a block, not a warning.

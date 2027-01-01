@@ -18,12 +18,12 @@ Ponytail is the default posture.
 Vox drives a specified feature from spec to verified checkpoints.
 TigerBeetle is the floor under both: no comments, typed errors, assertion density at every trust boundary.
 
-Only these extensions hook the harness event loop: `state-guard`, `jev-sieve`, `notifications`, `tmux-manager`, `herdr-agent-state`.
+Only these 7 local extensions hook the harness event loop (on pi 1.12.0, alongside 9 packages): `atuin`, `compact-tui`, `herdr-agent-state`, `jev-sieve`, `notifications`, `state-guard`, `tmux-manager`.
 Anything that could be a bash script is a bash script.
 The boundary test and the per-extension index are in the [extension contract](agent/extensions/AGENTS.md).
 
-The workflows live in [skills](agent/skills/AGENTS.md) and [prompts](agent/prompts/AGENTS.md).
-The typed ground truth they read is in [primitives](agent/primitives/AGENTS.md).
+The workflows live in [skills](agent/skills/AGENTS.md) (26 first-party in `agent/skills/`, 17 third-party in `~/.agents/skills/`, 7 ponytail) and [prompts](agent/prompts/AGENTS.md) (6 templates).
+The typed ground truth they read is in [primitives](agent/primitives/AGENTS.md) (6 files), visual palettes live in [themes](agent/themes/AGENTS.md) (2 user themes; `system` is active), and mechanical helpers live in `agent/scripts/` (4 scripts).
 Each index is the only copy of its list.
 
 ## Guardrails (always on)
@@ -48,7 +48,8 @@ Each index is the only copy of its list.
 ## Verify
 
 ```bash
-bash agent/scripts/__check.test.sh          # the gate's own tests
-node agent/extensions/state-guard.check.mjs # the guard's assertions
-bash .githooks/pre-commit                   # the PII scan, without committing
+bash agent/scripts/__check.test.sh            # the gate's own tests (37)
+node agent/extensions/state-guard.check.mjs   # state-guard assertions
+node agent/extensions/compact-tui.check.mjs   # compact-tui assertions
+bash .githooks/pre-commit                     # the PII scan, without committing
 ```

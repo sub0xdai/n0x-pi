@@ -29,6 +29,13 @@
     "obsidian-cli": { "source": "agents", "role": "both" },
     "obsidian-headless": { "source": "agents", "role": "worker" },
     "obsidian-markdown": { "source": "agents", "role": "both" },
+    "ponytail": { "source": "ponytail", "role": "both" },
+    "ponytail-audit": { "source": "ponytail", "role": "orchestrator" },
+    "ponytail-debt": { "source": "ponytail", "role": "orchestrator" },
+    "ponytail-gain": { "source": "ponytail", "role": "orchestrator" },
+    "ponytail-help": { "source": "ponytail", "role": "both" },
+    "ponytail-review": { "source": "ponytail", "role": "orchestrator" },
+    "ponytail-task-to-pr": { "source": "ponytail", "role": "both" },
     "project-orientation": { "source": "pi", "role": "both" },
     "prolong": { "source": "pi", "role": "both" },
     "reverse-engineer-anything": { "source": "agents", "role": "orchestrator" },
@@ -48,12 +55,6 @@
     "vault-context": { "source": "pi", "role": "both" },
     "verify-ui": { "source": "pi", "role": "both" },
     "vox": { "source": "pi", "role": "both" },
-    "why": { "source": "pi", "role": "orchestrator" },
-    "ponytail": { "source": "ponytail", "role": "both" },
-    "ponytail-audit": { "source": "ponytail", "role": "orchestrator" },
-    "ponytail-debt": { "source": "ponytail", "role": "orchestrator" },
-    "ponytail-gain": { "source": "ponytail", "role": "orchestrator" },
-    "ponytail-help": { "source": "ponytail", "role": "both" },
-    "ponytail-review": { "source": "ponytail", "role": "orchestrator" }
+    "why": { "source": "pi", "role": "orchestrator" }
   }
 }
