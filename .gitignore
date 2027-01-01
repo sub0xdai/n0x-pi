@@ -17,6 +17,7 @@ subagents/sessions/
 
 # Backup / stale files
 *.bak
+agent/crashes.json
 agent/pi-tui-crash.log
 
 # Python venv for the pre-commit scrubber

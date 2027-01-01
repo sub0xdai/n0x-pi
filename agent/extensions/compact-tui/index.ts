@@ -1,5 +1,10 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { copyToClipboard } from "./clipboard.ts";
+import {
+  type FloatingEditorMeta,
+  installCleanStatus,
+  installFloatingEditor,
+} from "./floating-editor.ts";
 import { LeaderMenuComponent, SessionPickerComponent } from "./overlays.ts";
 import {
   buildTranscriptLines,
@@ -67,10 +72,22 @@ function toolRowToPickerItem(row: ToolRow): PickerItem {
 
 export default function (pi: ExtensionAPI): void {
   let compactEnabled = true;
+  let floatingPromptEnabled = true;
+  let activeCtx: ExtensionContext | undefined;
   let yankRegister = "";
   let needHeader = true;
   const headerIds = new Set<string>();
   const seenIds = new Set<string>();
+
+  const readFloatingMeta = (): FloatingEditorMeta => {
+    const modelId = activeCtx?.model?.id ?? "";
+    const rawThinking =
+      typeof (pi as unknown as { getThinkingLevel?: () => string }).getThinkingLevel === "function"
+        ? (pi as unknown as { getThinkingLevel: () => string }).getThinkingLevel()
+        : "";
+    const thinkingLabel = rawThinking && rawThinking !== "off" ? rawThinking : "";
+    return { modelLabel: modelId, thinkingLabel };
+  };
 
   const shouldRenderHeader = (toolCallId: string): boolean => {
     if (headerIds.has(toolCallId)) return true;
@@ -296,11 +313,18 @@ export default function (pi: ExtensionAPI): void {
   };
 
   pi.on("session_start", (_event, ctx) => {
+    activeCtx = ctx;
     needHeader = true;
     headerIds.clear();
     seenIds.clear();
     if (!ctx.hasUI) return;
+    installCleanStatus(ctx);
+    installFloatingEditor(ctx, readFloatingMeta, () => floatingPromptEnabled);
     ctx.ui.setStatus("compact-tui", ctx.ui.theme.fg("dim", "HUD:Ctrl+Space"));
+  });
+
+  pi.on("model_select", (_event, ctx) => {
+    activeCtx = ctx;
   });
 
   pi.on("agent_start", () => {
@@ -351,6 +375,14 @@ export default function (pi: ExtensionAPI): void {
     handler: async (_args, ctx) => {
       compactEnabled = !compactEnabled;
       ctx.ui.notify(`Compact tool table: ${compactEnabled ? "ON" : "OFF"}`, "info");
+    },
+  });
+
+  pi.registerCommand("floating-prompt", {
+    description: "Toggle Grok-style rounded floating prompt box",
+    handler: async (_args, ctx) => {
+      floatingPromptEnabled = !floatingPromptEnabled;
+      ctx.ui.notify(`Floating prompt box: ${floatingPromptEnabled ? "ON" : "OFF"}`, "info");
     },
   });
 }

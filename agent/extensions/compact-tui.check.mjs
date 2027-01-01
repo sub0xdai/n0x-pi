@@ -243,6 +243,76 @@ const menu = new LeaderMenuComponent(
 menu.handleInput("r");
 assert.deepEqual(leaderOutcome, { kind: "reads" });
 
+const { frameEditorLines, installCleanStatus, installFloatingEditor, stripStatusEmojis } =
+  await jiti.import("./compact-tui/floating-editor.ts");
+const frameStyles = {
+  border: (s) => s,
+  prompt: (s) => s,
+  meta: (s) => s,
+  mode: (s) => s,
+};
+const framed = frameEditorLines(
+  ["──────────", "hello world", "──── INSERT "],
+  60,
+  frameStyles,
+  "-INSERT",
+  { modelLabel: "deepseek-flash", thinkingLabel: "high" },
+  1,
+);
+assert.equal(framed.length, 3);
+assert.ok(framed[0].startsWith(" ╭"));
+assert.ok(framed[0].endsWith("╮ "));
+assert.ok(framed[1].includes("❯ hello world"));
+assert.ok(framed[2].includes("deepseek-flash (high)"));
+assert.ok(framed[2].includes("-INSERT"));
+for (const line of framed) {
+  assert.equal(piTui.visibleWidth(line), 60);
+}
+
+let activeFactory = undefined;
+const fakeUi = {
+  theme,
+  getEditorComponent: () => activeFactory,
+  setEditorComponent: (fn) => {
+    activeFactory = fn;
+  },
+};
+installFloatingEditor(
+  { hasUI: true, ui: fakeUi },
+  () => ({ modelLabel: "deepseek-v4-pro", thinkingLabel: "medium" }),
+  () => true,
+);
+fakeUi.setEditorComponent(() => ({
+  mode: "normal",
+  paddingX: 1,
+  renderedVisibleLineCount: 1,
+  render: (w) => ["─".repeat(w), "vim text", "─".repeat(w)],
+}));
+const wrappedVim = activeFactory({}, { borderColor: (s) => s, selectList: {} }, {});
+const vimRendered = wrappedVim.render(64);
+assert.ok(vimRendered[0].includes("╭"));
+assert.ok(vimRendered[1].includes("❯ vim text"));
+assert.ok(vimRendered[2].includes("deepseek-v4-pro (medium)"));
+assert.ok(vimRendered[2].includes("-NORMAL"));
+assert.equal(wrappedVim.mode, "normal");
+
+assert.equal(
+  stripStatusEmojis("○ 🐴 \x1b[90mponytail: \x1b[0m\x1b[37m⚡ FULL\x1b[0m"),
+  "○ \x1b[90mponytail:\x1b[0m\x1b[37mFULL\x1b[0m".replace(":\x1b[0m", ": \x1b[0m"),
+);
+assert.equal(
+  stripStatusEmojis("\x1b[34m🔒 Sandbox: 11 domains, 5 write paths\x1b[0m"),
+  "\x1b[34mSandbox: 11 domains, 5 write paths\x1b[0m",
+);
+assert.equal(stripStatusEmojis("\x1b[32mfoo\x1b[0m bar"), "\x1b[32mfoo\x1b[0m bar");
+const capturedStatuses = new Map();
+const statusUi = {
+  setStatus: (k, v) => capturedStatuses.set(k, v),
+};
+installCleanStatus({ hasUI: true, ui: statusUi });
+statusUi.setStatus("sandbox", "🔒 Sandbox: 11 domains");
+assert.equal(capturedStatuses.get("sandbox"), "Sandbox: 11 domains");
+
 const compactTuiMod = await jiti.import("./compact-tui/index.ts");
 const registered = { renderers: 0, shortcuts: [], commands: [] };
 compactTuiMod.default({
@@ -255,6 +325,13 @@ compactTuiMod.default({
 });
 assert.equal(registered.renderers, 1);
 assert.deepEqual(registered.shortcuts, ["ctrl+space", "alt+;", "ctrl+/"]);
-assert.deepEqual(registered.commands, ["leader", "reads", "tools", "transcript", "compact-tools"]);
+assert.deepEqual(registered.commands, [
+  "leader",
+  "reads",
+  "tools",
+  "transcript",
+  "compact-tools",
+  "floating-prompt",
+]);
 
 console.log("compact-tui.check.mjs: ALL CHECKS PASSED");
