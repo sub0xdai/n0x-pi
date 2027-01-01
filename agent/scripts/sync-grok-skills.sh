@@ -1,0 +1,1 @@
+../../../modular-harnesses/scripts/sync-grok-skills.sh

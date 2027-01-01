@@ -16,7 +16,8 @@
       "~/.config/gh",
       "~/.netrc",
       "~/.npmrc",
-      "~/.pypirc"
+      "~/.pypirc",
+      "~/.grok"
     ],
     "allowRead": [
       "~",
@@ -36,6 +37,7 @@
       "~/.profile",
       "~/.ssh",
       "~/.gnupg",
+      "~/.grok",
       "~/.pi/agent/sandbox.json",
       ".pi/sandbox.json",
       ".env",

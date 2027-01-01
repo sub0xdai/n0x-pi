@@ -20,7 +20,7 @@ candidates from the merge incident. Delete them once reviewed.
 | control plane | 7 extensions + 9 packages | code that acts on the agent loop |
 | execution plane | 26 first-party + 17 third-party + 7 ponytail skills + 6 prompts | text the model follows |
 | documentation plane | 6 primitives + 5 `AGENTS.md` | schemas, runtime config, and DOX contracts describing the rest |
-| mechanical plane | 4 scripts + 1 hook + 1 scrubber | `__check.sh`, `__check.test.sh`, `__render-diagrams.mjs`, `sync-agy-skills.sh`, `.githooks/pre-commit`, `scrub.py` |
+| mechanical plane | 5 scripts + 1 hook + 1 scrubber | `__check.sh`, `__check.test.sh`, `__render-diagrams.mjs`, `sync-agy-skills.sh`, `sync-grok-skills.sh`, `.githooks/pre-commit`, `scrub.py` |
 
 ## 1. What pi loads
 
@@ -68,7 +68,7 @@ flowchart TB
 | prompts 6 | `brainstorm`, `brilliance`, `grill-me`, `grill-with-docs`, `scythe-cutlist`, `tigerbeetle` |
 | primitives 6 | `check`, `coding-standard`, `measurement`, `review-policy`, `spec`, `state-guard` |
 | themes 2 | `kanso-ink`, `vanilla-amoled` (`system` is built-in and active) |
-| scripts 4 (`agent/scripts/`) | `__check.sh`, `__check.test.sh`, `__render-diagrams.mjs`, `sync-agy-skills.sh` |
+| scripts 5 (`agent/scripts/`) | `__check.sh`, `__check.test.sh`, `__render-diagrams.mjs`, `sync-agy-skills.sh`, `sync-grok-skills.sh` |
 
 MCP was broken when this map was drawn and is fixed now. `npm:pi-mcp-adapter` was declared with
 nothing installed behind it, so pi wrote `extensions: ["-builtin:mcp"]` into `settings.json` and

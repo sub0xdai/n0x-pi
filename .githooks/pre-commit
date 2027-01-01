@@ -1,30 +1,50 @@
-#!/bin/bash
-set -uo pipefail
+#!/usr/bin/env bash
+
+WALK_TEST="$HOME/.gemini/config/plugins/n0x-harness/bin/walk-test"
 
 is_vendored() {
-  local dir
-  dir=$(dirname "$1")
-  while :; do
-    if [[ -f "$dir/VENDOR" ]] && grep -q 'Upstream:' "$dir/VENDOR"; then
-      return 0
-    fi
-    if [[ "$dir" == "." || "$dir" == "/" ]]; then
-      return 1
-    fi
-    dir=$(dirname "$dir")
-  done
+	local dir=$1
+	while [[ "$dir" == */* ]]; do
+		dir=${dir%/*}
+		if [[ -z "$dir" ]]; then
+			dir='/'
+		fi
+		if [[ -f "$dir/VENDOR" ]] && grep -q 'Upstream:' "$dir/VENDOR"; then
+			return 0
+		fi
+		if [[ "$dir" == '/' ]]; then
+			return 1
+		fi
+	done
+	if [[ -f './VENDOR' ]] && grep -q 'Upstream:' './VENDOR'; then
+		return 0
+	fi
+	return 1
 }
 
-FILES=()
-while IFS= read -r f; do
-  is_vendored "$f" || FILES+=("$f")
-done < <(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(rs|ts|tsx|js|jsx)$' || true)
-[ ${#FILES[@]} -eq 0 ] && exit 0
-
-if [ ! -x ./.venv/bin/python ]; then
-  echo "pre-commit: ./.venv/bin/python is missing, so the PII scan did not run."
-  echo "pre-commit: uv sync (or uv add presidio-analyzer presidio-anonymizer) to enable it."
-  exit 0
+if [[ -x "$WALK_TEST" ]]; then
+	if ! "$WALK_TEST" --strict; then
+		exit 1
+	fi
 fi
 
-./.venv/bin/python scrub.py "${FILES[@]}" || exit 1
+files=()
+while IFS= read -r f; do
+	if [[ "$f" =~ \.(rs|ts|tsx|js|jsx)$ ]] && ! is_vendored "$f"; then
+		files+=("$f")
+	fi
+done < <(git diff --cached --name-only --diff-filter=ACM)
+
+if ((${#files[@]} == 0)); then
+	exit 0
+fi
+
+if [[ ! -x './.venv/bin/python' ]]; then
+	echo 'pre-commit: ./.venv/bin/python is missing; skipping PII scan.'
+	echo 'pre-commit: run uv sync to enable Presidio PII scanning.'
+	exit 0
+fi
+
+if ! ./.venv/bin/python scrub.py "${files[@]}"; then
+	exit 1
+fi
